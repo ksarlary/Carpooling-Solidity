@@ -105,5 +105,26 @@ contract Carpooling {
     }
 
 
+    function markNoShow(uint256 rideId, address passenger) external onlyRideDriver(rideId) {
+        Ride storage ride = rides[rideId];
+
+        // Vérifier que la réservation est active
+        require(bookingStatuses[rideId][passenger] == BookingStatus.Reserved, "No active booking");
+
+        // Vérifier les délais
+        require(block.timestamp >= ride.departureTime + NO_SHOW_GRACE_PERIOD, "Grace period has not ended yet");
+        require(block.timestamp < ride.departureTime + BOOKING_EXPIRY_DELAY, "Booking has expired");
+
+        bookingStatuses[rideId][passenger] = BookingStatus.NoShow;
+
+        // Attribuer la caution au conducteur et rembourser le prix au passager
+        withdrawableBalances[ride.driver] += ride.depositWei;
+        withdrawableBalances[passenger] += ride.fareWei;
+
+        emit BookingSettled(rideId, passenger, BookingStatus.NoShow);
+    }
+
+
+
     // Pas de constructeur
 }
