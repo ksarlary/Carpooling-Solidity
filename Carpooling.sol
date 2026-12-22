@@ -84,5 +84,64 @@ contract Carpooling {
         emit SeatBooked(rideId, msg.sender);
     }
 
+
+    function confirmPresence(uint256 rideId, address passenger) external onlyRideDriver(rideId) {
+        Ride storage ride = rides[rideId];
+
+        // Vérifier que la réservation est active
+        require(bookingStatuses[rideId][passenger] == BookingStatus.Reserved, "No active booking");
+
+        // Vérifier les délais
+        require(block.timestamp >= ride.departureTime, "Ride has not started yet");
+        require(block.timestamp < ride.departureTime + BOOKING_EXPIRY_DELAY, "Booking has expired");
+
+        bookingStatuses[rideId][passenger] = BookingStatus.Present;
+
+        // Créditer le conducteur et rembourser la caution au passager
+        withdrawableBalances[ride.driver] += ride.fareWei;
+        withdrawableBalances[passenger] += ride.depositWei;
+
+        emit BookingSettled(rideId, passenger, BookingStatus.Present);
+    }
+
+
+    function markNoShow(uint256 rideId, address passenger) external onlyRideDriver(rideId) {
+        Ride storage ride = rides[rideId];
+
+        // Vérifier que la réservation est active
+        require(bookingStatuses[rideId][passenger] == BookingStatus.Reserved, "No active booking");
+
+        // Vérifier les délais
+        require(block.timestamp >= ride.departureTime + NO_SHOW_GRACE_PERIOD, "Grace period has not ended yet");
+        require(block.timestamp < ride.departureTime + BOOKING_EXPIRY_DELAY, "Booking has expired");
+
+        bookingStatuses[rideId][passenger] = BookingStatus.NoShow;
+
+        // Attribuer la caution au conducteur et rembourser le prix au passager
+        withdrawableBalances[ride.driver] += ride.depositWei;
+        withdrawableBalances[passenger] += ride.fareWei;
+
+        emit BookingSettled(rideId, passenger, BookingStatus.NoShow);
+    }
+
+
+    function expireBooking(uint256 rideId, address passenger) external {
+        Ride storage ride = rides[rideId];
+
+        // Vérifier que la réservation est active
+        require(bookingStatuses[rideId][passenger] == BookingStatus.Reserved, "No active booking");
+
+        // Vérifier que les 24 heures sont écoulées
+        require(block.timestamp >= ride.departureTime + BOOKING_EXPIRY_DELAY, "Booking has not expired yet");
+
+        bookingStatuses[rideId][passenger] = BookingStatus.Expired;
+
+        // Rembourser le prix du trajet et la caution au passager
+        withdrawableBalances[passenger] += ride.fareWei + ride.depositWei;
+
+        emit BookingSettled(rideId, passenger, BookingStatus.Expired);
+    }
+
+
     // Pas de constructeur
 }
