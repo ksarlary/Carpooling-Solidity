@@ -1,3 +1,15 @@
+enum BookingStatus {
+  none(''),
+  reserved('Place réservée'),
+  present('Présence confirmée'),
+  noShow('Absence déclarée'),
+  expired('Réservation expirée');
+
+  const BookingStatus(this.label);
+
+  final String label;
+}
+
 class Ride {
   Ride({
     required this.start,
@@ -14,14 +26,29 @@ class Ride {
   final BigInt fareWei, depositWei;
   final bool isDriver;
   int seatsRemaining;
-  bool reserved = false;
+  static const me = 'Moi';
 
+  final Map<String, BookingStatus> bookings = {};
+
+  BookingStatus get bookingStatus =>
+      bookings[me] ?? BookingStatus.none;
   bool get canBook =>
       !isDriver &&
-      !reserved &&
-      seatsRemaining > 0 &&
+      bookingStatus == BookingStatus.none &&      seatsRemaining > 0 &&
       departure.isAfter(DateTime.now());
   BigInt get totalWei => fareWei + depositWei;
+    bool get hasStarted =>
+      !DateTime.now().isBefore(departure);
+
+  bool get gracePeriodEnded =>
+      !DateTime.now().isBefore(
+        departure.add(const Duration(minutes: 15)),
+      );
+
+  bool get hasExpired =>
+      !DateTime.now().isBefore(
+        departure.add(const Duration(hours: 24)),
+      );
 }
 
 // Keep ETH inputs exact down to the last wei.
