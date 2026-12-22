@@ -125,6 +125,23 @@ contract Carpooling {
     }
 
 
+    function expireBooking(uint256 rideId, address passenger) external {
+        Ride storage ride = rides[rideId];
+
+        // Vérifier que la réservation est active
+        require(bookingStatuses[rideId][passenger] == BookingStatus.Reserved, "No active booking");
+
+        // Vérifier que les 24 heures sont écoulées
+        require(block.timestamp >= ride.departureTime + BOOKING_EXPIRY_DELAY, "Booking has not expired yet");
+
+        bookingStatuses[rideId][passenger] = BookingStatus.Expired;
+
+        // Rembourser le prix du trajet et la caution au passager
+        withdrawableBalances[passenger] += ride.fareWei + ride.depositWei;
+
+        emit BookingSettled(rideId, passenger, BookingStatus.Expired);
+    }
+
 
     // Pas de constructeur
 }
