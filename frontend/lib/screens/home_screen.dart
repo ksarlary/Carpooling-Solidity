@@ -4,6 +4,8 @@ import '../models/ride.dart';
 import '../services/demo_ride_service.dart';
 import 'publish_form.dart';
 import 'departure.dart';
+import '../services/web3_service.dart';
+import '../config/blockchain_config.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +15,47 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final service = DemoRideService();
+    final web3 = Web3Service();
+  bool loading = false;
+
+  Future<void> verifierSepolia() async {
+    setState(() => loading = true);
+
+    String message;
+
+    try {
+      final bloc = await web3.dernierBloc().timeout(
+        const Duration(seconds: 15),
+      );
+
+      message = 'Sepolia connecté · Bloc $bloc';
+
+      if (BlockchainConfig.estConfigure) {
+        final nombre = await web3.nombreTrajets().timeout(
+          const Duration(seconds: 15),
+        );
+
+        message += '\nNombre de trajets : $nombre';
+      }
+    } catch (e) {
+      message = 'Erreur lors de la lecture blockchain.';
+      debugPrint(e.toString());
+    }
+
+    if (!mounted) return;
+
+    setState(() => loading = false);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  @override
+  void dispose() {
+    web3.fermer();
+    super.dispose();
+  }
 
   Future<void> book(Ride ride) async {
     final confirmed = await showDialog<bool>(
@@ -145,6 +188,17 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Covoiturage'),
         actions: [
+          IconButton(
+            onPressed: loading ? null : verifierSepolia,
+            icon: loading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.cloud_outlined),
+            tooltip: 'Vérifier Sepolia',
+          ),
           IconButton(
             onPressed: () => setState(() {}),
             icon: const Icon(Icons.refresh),
