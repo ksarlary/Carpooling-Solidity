@@ -12,6 +12,8 @@ dependencies:
   material_ui: ^1.11.1
   flutter_localizations:
     sdk: flutter
+  web3dart: ^2.7.3
+  http: ^1.2.0
 
 dev_dependencies:
   flutter_test:
