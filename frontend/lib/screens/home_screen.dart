@@ -15,36 +15,40 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final service = DemoRideService();
-    final web3 = Web3Service();
+  final web3 = Web3Service();
+
   bool loading = false;
+  Map<int, Ride> trajetsSepolia = {};
 
   Future<void> verifierSepolia() async {
     setState(() => loading = true);
 
     String message;
+    final anciensTrajets = trajetsSepolia;
+    var trajetsLus = anciensTrajets;
 
     try {
-      final bloc = await web3.dernierBloc().timeout(
-        const Duration(seconds: 15),
-      );
+      const delai = Duration(seconds: 15);
 
+      final bloc = await web3.dernierBloc().timeout(delai);
       message = 'Sepolia connecté · Bloc $bloc';
 
       if (BlockchainConfig.estConfigure) {
-        final nombre = await web3.nombreTrajets().timeout(
-          const Duration(seconds: 15),
-        );
+        trajetsLus = await web3.lireTrajets();
 
-        message += '\nNombre de trajets : $nombre';
+        message += '\nNombre de trajets : ${trajetsLus.length}';
       }
     } catch (e) {
-      message = 'Erreur lors de la lecture blockchain.';
+      message = 'Impossible de charger les données Sepolia.';
       debugPrint(e.toString());
     }
 
     if (!mounted) return;
 
-    setState(() => loading = false);
+    setState(() {
+      trajetsSepolia = trajetsLus;
+      loading = false;
+    });
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -161,6 +165,40 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget buildSepoliaCard(int id, Ride ride) {
+    return Card.outlined(
+      child: ListTile(
+        leading: const Icon(Icons.cloud_outlined),
+        title: Text('${ride.start} → ${ride.destination}'),
+        subtitle: Text(
+          'Sepolia · Trajet n° $id\n'
+          '${formatDeparture(context, ride.departure)}\n'
+          'Places restantes : ${ride.seatsRemaining}\n'
+          'Prix : ${ride.fareWei} wei · '
+          'Caution : ${ride.depositWei} wei',
+        ),
+      ),
+    );
+  }
+
+  Widget buildRides() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final trajet in trajetsSepolia.entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: buildSepoliaCard(trajet.key, trajet.value),
+          ),
+        for (final ride in service.rides)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: buildRideCard(ride),
+          ),
+      ],
+    );
+  }
+
   Widget buildBookings() {
     final bookings = service.rides.where((ride) {
       return !ride.isDriver && ride.bookingStatus != BookingStatus.none;
@@ -227,15 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Builder(
               builder: (context) => TabBarView(
                 children: [
-                  ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: service.rides.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (_, index) {
-                      final ride = service.rides[index];
-                      return buildRideCard(ride);
-                    },
-                  ),
+                  buildRides(),
                   PublishForm(
                     onPublish: (ride) {
                       setState(() => service.createRide(ride));

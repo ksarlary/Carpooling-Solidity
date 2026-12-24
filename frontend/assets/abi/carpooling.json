@@ -1,204 +1,314 @@
 [
-  {
-    "type": "function",
-    "name": "rideCount",
-    "stateMutability": "view",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256"
-      }
-    ]
-  },
-  {
-    "type": "function",
-    "name": "getRide",
-    "stateMutability": "view",
-    "inputs": [
-      {
-        "name": "rideId",
-        "type": "uint256"
-      }
-    ],
-    "outputs": [
-      {
-        "type": "tuple",
-        "name": "",
-        "components": [
-          {
-            "name": "driver",
-            "type": "address"
-          },
-          {
-            "name": "start",
-            "type": "string"
-          },
-          {
-            "name": "destination",
-            "type": "string"
-          },
-          {
-            "name": "departureTime",
-            "type": "uint256"
-          },
-          {
-            "name": "seatsRemaining",
-            "type": "uint256"
-          },
-          {
-            "name": "fareWei",
-            "type": "uint256"
-          },
-          {
-            "name": "depositWei",
-            "type": "uint256"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "type": "function",
-    "name": "getBookingStatus",
-    "stateMutability": "view",
-    "inputs": [
-      {
-        "name": "rideId",
-        "type": "uint256"
-      },
-      {
-        "name": "passenger",
-        "type": "address"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint8"
-      }
-    ]
-  },
-  {
-    "type": "function",
-    "name": "createRide",
-    "stateMutability": "nonpayable",
-    "inputs": [
-      {
-        "name": "_start",
-        "type": "string"
-      },
-      {
-        "name": "_destination",
-        "type": "string"
-      },
-      {
-        "name": "_departureTime",
-        "type": "uint256"
-      },
-      {
-        "name": "_seats",
-        "type": "uint256"
-      },
-      {
-        "name": "_fareWei",
-        "type": "uint256"
-      },
-      {
-        "name": "_depositWei",
-        "type": "uint256"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "rideId",
-        "type": "uint256"
-      }
-    ]
-  },
-  {
-    "type": "function",
-    "name": "bookSeat",
-    "stateMutability": "payable",
-    "inputs": [
-      {
-        "name": "rideId",
-        "type": "uint256"
-      }
-    ],
-    "outputs": []
-  },
-  {
-    "type": "event",
-    "name": "RideCreated",
-    "anonymous": false,
-    "inputs": [
-      {
-        "name": "rideId",
-        "type": "uint256",
-        "indexed": true
-      },
-      {
-        "name": "driver",
-        "type": "address",
-        "indexed": true
-      }
-    ]
-  },
-  {
-    "type": "event",
-    "name": "SeatBooked",
-    "anonymous": false,
-    "inputs": [
-      {
-        "name": "rideId",
-        "type": "uint256",
-        "indexed": true
-      },
-      {
-        "name": "passenger",
-        "type": "address",
-        "indexed": true
-      }
-    ]
-  },
-  {
-    "type": "event",
-    "name": "BookingSettled",
-    "anonymous": false,
-    "inputs": [
-      {
-        "name": "rideId",
-        "type": "uint256",
-        "indexed": true
-      },
-      {
-        "name": "passenger",
-        "type": "address",
-        "indexed": false
-      },
-      {
-        "name": "status",
-        "type": "uint8",
-        "indexed": false
-      }
-    ]
-  },
-  {
-    "type": "event",
-    "name": "FundsWithdrawn",
-    "anonymous": false,
-    "inputs": [
-      {
-        "name": "account",
-        "type": "address",
-        "indexed": true
-      },
-      {
-        "name": "amountWei",
-        "type": "uint256",
-        "indexed": false
-      }
-    ]
-  }
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			},
+			{
+				"indexed": false,
+				"internalType": "address",
+				"name": "passenger",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "enum Carpooling.BookingStatus",
+				"name": "status",
+				"type": "uint8"
+			}
+		],
+		"name": "BookingSettled",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "account",
+				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"name": "FundsWithdrawn",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "driver",
+				"type": "address"
+			}
+		],
+		"name": "RideCreated",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": true,
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			},
+			{
+				"indexed": true,
+				"internalType": "address",
+				"name": "passenger",
+				"type": "address"
+			}
+		],
+		"name": "SeatBooked",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			}
+		],
+		"name": "bookSeat",
+		"outputs": [],
+		"stateMutability": "payable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "address",
+				"name": "passenger",
+				"type": "address"
+			}
+		],
+		"name": "confirmPresence",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "_start",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "_destination",
+				"type": "string"
+			},
+			{
+				"internalType": "uint256",
+				"name": "_departureTime",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "_seats",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "_fareWei",
+				"type": "uint256"
+			},
+			{
+				"internalType": "uint256",
+				"name": "_depositWei",
+				"type": "uint256"
+			}
+		],
+		"name": "createRide",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "address",
+				"name": "passenger",
+				"type": "address"
+			}
+		],
+		"name": "expireBooking",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "address",
+				"name": "passenger",
+				"type": "address"
+			}
+		],
+		"name": "getBookingStatus",
+		"outputs": [
+			{
+				"internalType": "enum Carpooling.BookingStatus",
+				"name": "",
+				"type": "uint8"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			}
+		],
+		"name": "getRide",
+		"outputs": [
+			{
+				"components": [
+					{
+						"internalType": "address",
+						"name": "driver",
+						"type": "address"
+					},
+					{
+						"internalType": "string",
+						"name": "start",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "destination",
+						"type": "string"
+					},
+					{
+						"internalType": "uint256",
+						"name": "departureTime",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "seatsRemaining",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "fareWei",
+						"type": "uint256"
+					},
+					{
+						"internalType": "uint256",
+						"name": "depositWei",
+						"type": "uint256"
+					}
+				],
+				"internalType": "struct Carpooling.Ride",
+				"name": "",
+				"type": "tuple"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "account",
+				"type": "address"
+			}
+		],
+		"name": "getWithdrawableBalance",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "amountWei",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "rideId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "address",
+				"name": "passenger",
+				"type": "address"
+			}
+		],
+		"name": "markNoShow",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "rideCount",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "withdraw",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	}
 ]

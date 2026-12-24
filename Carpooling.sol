@@ -142,6 +142,25 @@ contract Carpooling {
         emit BookingSettled(rideId, passenger, BookingStatus.Expired);
     }
 
+    function getWithdrawableBalance(address account) external view returns (uint256 amountWei) {
+        return withdrawableBalances[account];
+    }
+
+    function withdraw() external {
+        uint256 amountWei = withdrawableBalances[msg.sender];
+
+        // Vérifier que le solde est positif
+        require(amountWei > 0, "No funds to withdraw");
+
+        // Remettre le solde à zéro avant le transfert
+        withdrawableBalances[msg.sender] = 0;
+
+        // Envoyer les fonds à l'utilisateur
+        (bool success, ) = msg.sender.call{value: amountWei}("");
+        require(success, "Transfer failed");
+
+        emit FundsWithdrawn(msg.sender, amountWei);
+    }
 
     // Pas de constructeur
 }
